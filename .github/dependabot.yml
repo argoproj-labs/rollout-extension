@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+  # Several UI dependencies are pinned to fix production breakages
+  # (see CLAUDE.md, "Build constraints"). Those are never updated here.
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: weekly
+    groups:
+      ui-minor-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+      # antd ~5.12 is required, newer versions break the extension
+      - dependency-name: antd
+      # style-loader 2.x freezes the Argo CD UI
+      - dependency-name: style-loader
+      # React comes from the Argo CD host
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-is
+      - dependency-name: "@types/react"
+      - dependency-name: "@types/react-dom"
+      # Git commit pins, bumped by hand
+      - dependency-name: argo-rollouts
+      - dependency-name: argo-ui
