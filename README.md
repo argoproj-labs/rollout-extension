@@ -91,3 +91,35 @@ server:
     - name: extensions
       emptyDir: {}
 ```
+
+### Using an image volume
+
+Each release is also published as an OCI image, `ghcr.io/argoproj-labs/rollout-extension:<release tag>`. The image holds the unpacked contents of `extension.tar`, so you can mount it straight into argocd-server as an [image volume](https://kubernetes.io/docs/tasks/configure-pod-container/image-volumes/) with no init container. You can also mirror, pin by digest and scan it like any other image. Image volumes need the Kubernetes `ImageVolume` feature and a container runtime that supports it.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-server
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-server
+          volumeMounts:
+            - name: extensions
+              mountPath: /tmp/extensions/
+      volumes:
+        - name: extensions
+          image:
+            reference: ghcr.io/argoproj-labs/rollout-extension:v0.4.2
+            pullPolicy: IfNotPresent
+```
+
+The images are signed with [cosign](https://github.com/sigstore/cosign) keyless signing. To verify one:
+
+```shell
+cosign verify ghcr.io/argoproj-labs/rollout-extension:v0.4.2 \
+  --certificate-identity-regexp 'https://github.com/argoproj-labs/rollout-extension/.github/workflows/release.yaml@.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
