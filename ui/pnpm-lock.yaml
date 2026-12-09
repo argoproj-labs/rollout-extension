@@ -26,8 +26,8 @@ importers:
         specifier: ~5.12.4
         version: 5.12.8(date-fns@2.30.0)(moment@2.29.4)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
       argo-rollouts:
-        specifier: git+https://github.com/argoproj/argo-rollouts.git#a4d50d8e65d5fa33a6e7f33f43be9a3df83b06f7
-        version: https://codeload.github.com/argoproj/argo-rollouts/tar.gz/a4d50d8e65d5fa33a6e7f33f43be9a3df83b06f7
+        specifier: git+https://github.com/argoproj/argo-rollouts.git#57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a
+        version: https://codeload.github.com/argoproj/argo-rollouts/tar.gz/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a
       argo-ui:
         specifier: git+https://github.com/argoproj/argo-ui.git#5ff344ac9692c14dd108468bd3c020c3c75181cb
         version: https://codeload.github.com/argoproj/argo-ui/tar.gz/5ff344ac9692c14dd108468bd3c020c3c75181cb(@types/react@16.9.3)(antd@5.12.8(date-fns@2.30.0)(moment@2.29.4)(react-dom@16.14.0(react@16.14.0))(react@16.14.0))(jquery@4.0.0)(moment@2.29.4)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)(rxjs@7.8.1)(what-input@5.2.12)
@@ -1621,8 +1621,8 @@ packages:
   aproba@1.2.0:
     resolution: {integrity: sha512-Y9J6ZjXtoYh8RnXVCMOU/ttDmk1aBjunq9vO0ta5x85WDQiQfUF9sIPBITdbiiIVcBo03Hi3jMxigBtsddlXRw==}
 
-  argo-rollouts@https://codeload.github.com/argoproj/argo-rollouts/tar.gz/a4d50d8e65d5fa33a6e7f33f43be9a3df83b06f7:
-    resolution: {tarball: https://codeload.github.com/argoproj/argo-rollouts/tar.gz/a4d50d8e65d5fa33a6e7f33f43be9a3df83b06f7}
+  argo-rollouts@https://codeload.github.com/argoproj/argo-rollouts/tar.gz/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a:
+    resolution: {tarball: https://codeload.github.com/argoproj/argo-rollouts/tar.gz/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a}
     version: 0.0.0
 
   argo-ui@https://codeload.github.com/argoproj/argo-ui/tar.gz/5ff344ac9692c14dd108468bd3c020c3c75181cb:
@@ -8347,11 +8347,7 @@ snapshots:
       jest-runner: 26.6.3
       jest-runtime: 26.6.3
     transitivePeerDependencies:
-      - bufferutil
-      - canvas
       - supports-color
-      - ts-node
-      - utf-8-validate
 
   '@jest/transform@26.6.2':
     dependencies:
@@ -9125,7 +9121,7 @@ snapshots:
 
   aproba@1.2.0: {}
 
-  argo-rollouts@https://codeload.github.com/argoproj/argo-rollouts/tar.gz/a4d50d8e65d5fa33a6e7f33f43be9a3df83b06f7: {}
+  argo-rollouts@https://codeload.github.com/argoproj/argo-rollouts/tar.gz/57a163ecbc0d3f27fb67969d7d1f6d39b3cacd8a: {}
 
   argo-ui@https://codeload.github.com/argoproj/argo-ui/tar.gz/5ff344ac9692c14dd108468bd3c020c3c75181cb(@types/react@16.9.3)(antd@5.12.8(date-fns@2.30.0)(moment@2.29.4)(react-dom@16.14.0(react@16.14.0))(react@16.14.0))(jquery@4.0.0)(moment@2.29.4)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)(rxjs@7.8.1)(what-input@5.2.12):
     dependencies:
@@ -12057,11 +12053,7 @@ snapshots:
       stack-utils: 2.0.6
       throat: 5.0.0
     transitivePeerDependencies:
-      - bufferutil
-      - canvas
       - supports-color
-      - ts-node
-      - utf-8-validate
 
   jest-cli@26.6.3:
     dependencies:
