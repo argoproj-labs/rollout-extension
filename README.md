@@ -2,6 +2,13 @@
 
 The project introduces the Argo Rollout dashboard into the Argo CD Web UI.
 
+During a canary step without traffic routing, **Actual Weight** is the percentage of
+available replicas belonging to the canary, not a measurement of request traffic.
+The extension reads the rollout's ReplicaSets through the Argo CD resource API to
+obtain their available replica counts. If those requests fail, the weight shows
+**Unavailable**. A rollout with no current canary step shows **100**, as in the
+Rollouts CLI.
+
 ![image](https://user-images.githubusercontent.com/426437/136460261-00d3dc31-ad20-4044-a7be-091803b8678f.png)
 
 ## Compatibility
