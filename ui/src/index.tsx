@@ -19,6 +19,7 @@ const parseInfoFromResourceNode = (app: any, tree: any, resource: State) => {
     ro.analysisRuns = parseAnalysisRuns(app, tree, resource);
 
     ro.replicaSets = parseReplicaSets(tree, resource);
+    const actualWeight = useActualWeight(app, tree, resource);
 
     if (spec.strategy.canary) {
         ro.strategy = 'Canary';
@@ -29,24 +30,10 @@ const parseInfoFromResourceNode = (app: any, tree: any, resource: State) => {
             ro.step = `${status.currentStepIndex}/${steps.length}`;
         }
 
-        const {currentStep, currentStepIndex} = parseCurrentCanaryStep(resource);
+        const {currentStepIndex} = parseCurrentCanaryStep(resource);
         ro.setWeight = parseCurrentSetWeight(resource, currentStepIndex);
 
-        ro.actualWeight = '0';
-
-        if (!currentStep) {
-            ro.actualWeight = '100';
-        } else if (status.availableReplicas > 0) {
-            if (!spec.strategy.canary.trafficRouting) {
-                for (const rs of ro.replicaSets) {
-                    if (rs.canary) {
-                        ro.actualWeight = `${rs.available / status.availableReplicas}`;
-                    }
-                }
-            } else {
-                ro.actualWeight = ro.setWeight;
-            }
-        }
+        ro.actualWeight = actualWeight;
     } else {
         ro.strategy = 'BlueGreen';
     }
@@ -61,6 +48,64 @@ const parseInfoFromResourceNode = (app: any, tree: any, resource: State) => {
     ro.current = status.replicas;
     ro.available = status.availableReplicas;
     return ro;
+};
+
+const useActualWeight = (app: any, tree: any, resource: State): string => {
+    const [replicaWeight, setReplicaWeight] = React.useState('...');
+    const {spec, status, metadata} = resource;
+    const canary = spec.strategy?.canary;
+    const {currentStep, currentStepIndex} = parseCurrentCanaryStep(resource);
+    const canaryHash = status.canary?.weights?.canary?.podTemplateHash || status.currentPodHash;
+
+    React.useEffect(() => {
+        if (!canary || !currentStep || canary.trafficRouting || !(status.availableReplicas > 0) || canaryHash === status.stableRS) {
+            return;
+        }
+
+        const nodes = tree.nodes.filter(node =>
+            node.kind === 'ReplicaSet' &&
+            node.parentRefs?.some(ref => ref.kind === 'Rollout' && ref.name === metadata.name)
+        );
+        if (nodes.length === 0) {
+            setReplicaWeight('Unavailable');
+            return;
+        }
+
+        let cancelled = false;
+        setReplicaWeight('...');
+        Promise.all(nodes.map(node => getResource(app.metadata.name, app.metadata.namespace, node))).then(replicaSets => {
+            if (!cancelled) {
+                const canaryReplicaSet = replicaSets.find(rs => rs.metadata?.labels?.['rollouts-pod-template-hash'] === canaryHash);
+                if (!canaryReplicaSet) {
+                    setReplicaWeight('Unavailable');
+                    return;
+                }
+                const total = replicaSets.reduce((sum, rs) => sum + (rs.status?.availableReplicas ?? 0), 0);
+                const available = canaryReplicaSet.status?.availableReplicas ?? 0;
+                setReplicaWeight(total > 0 ? `${Math.floor(available * 100 / total)}` : '0');
+            }
+        }).catch(error => {
+            if (!cancelled) {
+                console.error('Failed to retrieve rollout ReplicaSets', error);
+                setReplicaWeight('Unavailable');
+            }
+        });
+        return () => { cancelled = true; };
+    }, [app.metadata.name, app.metadata.namespace, tree.nodes, metadata.name, canaryHash, canary, currentStep, status.availableReplicas, status.stableRS]);
+
+    if (!currentStep) {
+        return '100';
+    }
+    if (!(status.availableReplicas > 0)) {
+        return '0';
+    }
+    if (canary?.trafficRouting) {
+        return `${status.canary?.weights?.canary?.weight ?? parseCurrentSetWeight(resource, currentStepIndex)}`;
+    }
+    if (canaryHash === status.stableRS) {
+        return '0';
+    }
+    return replicaWeight;
 };
 
 const parseCurrentCanaryStep = (resource: State): {currentStep: any; currentStepIndex: number} => {
