@@ -47,8 +47,10 @@ const parseInfoFromResourceNode = (app: any, tree: any, resource: State) => {
                 ro.actualWeight = ro.setWeight;
             }
         }
-    } else {
+    } else if (spec.strategy?.blueGreen) {
         ro.strategy = 'BlueGreen';
+    } else {
+        ro.strategy = 'Unknown';
     }
 
     ro.containers = [];
