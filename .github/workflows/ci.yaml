@@ -47,6 +47,9 @@ jobs:
       - name: Install UI dependencies
         run: pnpm --dir ui install --frozen-lockfile
 
+      - name: Test UI
+        run: pnpm --dir ui test
+
       - name: Build UI asset
         run: pnpm --dir ui build
 
