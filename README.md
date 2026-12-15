@@ -20,6 +20,8 @@ The init container downloads and extracts the JS file to `/tmp/extensions`. The 
 
 The examples below install `v0.4.5`, which requires Argo CD v3.5 or later. On an earlier Argo CD version, replace `v0.4.5` in `EXTENSION_URL` with `v0.3.7`, the last `v0.3.x` release (see [Compatibility](#compatibility)).
 
+If the download fails, installer `v1.1.0` exits with an error, so the `argocd-server` pod does not start until it succeeds. To start Argo CD without the extension instead, add the environment variable `IGNORE_FAILURE` with the value `"true"` to the init container.
+
 
 ### Kustomize Patch
 
