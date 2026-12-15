@@ -18,7 +18,9 @@ Starting with `v0.4.0`, this extension requires **Argo CD v3.5 or later**. For A
 To install the extension use the [argocd-extension-installer](https://github.com/argoproj-labs/argocd-extension-installer) init container which runs during the startup of the argocd server.
 The init container downloads and extracts the JS file to `/tmp/extensions`. The argocd interface mounts the external JS file within the rollout resource.
 
-The examples below install `v0.4.2`, which requires Argo CD v3.5 or later. On an earlier Argo CD version, replace `v0.4.2` in `EXTENSION_URL` with `v0.3.7`, the last `v0.3.x` release (see [Compatibility](#compatibility)).
+The examples below install `v0.4.5`, which requires Argo CD v3.5 or later. On an earlier Argo CD version, replace `v0.4.5` in `EXTENSION_URL` with `v0.3.7`, the last `v0.3.x` release (see [Compatibility](#compatibility)).
+
+If the download fails, installer `v1.1.0` exits with an error, so the `argocd-server` pod does not start until it succeeds. To start Argo CD without the extension instead, add the environment variable `IGNORE_FAILURE` with the value `"true"` to the init container.
 
 
 ### Kustomize Patch
@@ -33,10 +35,10 @@ spec:
     spec:
       initContainers:
         - name: rollout-extension
-          image: quay.io/argoprojlabs/argocd-extension-installer:v0.0.8
+          image: quay.io/argoprojlabs/argocd-extension-installer:v1.1.0
           env:
           - name: EXTENSION_URL
-            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.2/extension.tar
+            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.5/extension.tar
           volumeMounts:
             - name: extensions
               mountPath: /tmp/extensions/
@@ -65,7 +67,7 @@ server:
       - name: rollout-extension
         env:
           - name: EXTENSION_URL
-            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.2/extension.tar
+            value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.5/extension.tar
 ```
 
 #### Using `server.initContainers`, `server.volumeMounts`, and `server.volumes` directly
@@ -74,10 +76,10 @@ server:
 server:
   initContainers:
     - name: rollout-extension
-      image: quay.io/argoprojlabs/argocd-extension-installer:v0.0.8
+      image: quay.io/argoprojlabs/argocd-extension-installer:v1.1.0
       env:
       - name: EXTENSION_URL
-        value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.2/extension.tar
+        value: https://github.com/argoproj-labs/rollout-extension/releases/download/v0.4.5/extension.tar
       volumeMounts:
         - name: extensions
           mountPath: /tmp/extensions/
@@ -112,14 +114,14 @@ spec:
       volumes:
         - name: extensions
           image:
-            reference: ghcr.io/argoproj-labs/rollout-extension:v0.4.3
+            reference: ghcr.io/argoproj-labs/rollout-extension:v0.4.5
             pullPolicy: IfNotPresent
 ```
 
 The images are signed with [cosign](https://github.com/sigstore/cosign) keyless signing. To verify one:
 
 ```shell
-cosign verify ghcr.io/argoproj-labs/rollout-extension:v0.4.3 \
+cosign verify ghcr.io/argoproj-labs/rollout-extension:v0.4.5 \
   --certificate-identity-regexp 'https://github.com/argoproj-labs/rollout-extension/.github/workflows/release.yaml@.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
