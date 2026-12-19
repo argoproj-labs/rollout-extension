@@ -156,7 +156,9 @@ const parseAnalysisRuns = (app: any, tree: any, rollout: any): RolloutAnalysisRu
                     status: state.status || null
                 },
                 revision: parseRevision(node),
-                status: parseAnalysisRunStatus(node.health.status)
+                // same value as the Rollouts dashboard (status.phase); Argo CD health
+                // maps Failed and Error to Degraded, and Inconclusive to Unknown
+                status: state.status?.phase || 'Pending'
             };
         });
 
@@ -172,19 +174,6 @@ const parseAnalysisRuns = (app: any, tree: any, rollout: any): RolloutAnalysisRu
     }, [isRefresh, analysisRunNodeIds]);
 
     return analysisRunResults;
-};
-
-const parseAnalysisRunStatus = (status: string): string => {
-    switch (status) {
-        case 'Healthy':
-            return 'Successful';
-        case 'Progressing':
-            return 'Running';
-        case 'Degraded':
-            return 'Error';
-        default:
-            return 'Failure';
-    }
 };
 
 const parseReplicaSets = (tree: any, rollout: any): RolloutReplicaSetInfo[] => {
